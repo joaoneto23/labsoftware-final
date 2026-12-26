@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EstadoEquipamento {
+  disponivel
+  reservado
+  emprestado
+  manutencao
+}
+
+model Equipamento {
+  id       Int               @id @default(autoincrement())
+  name     String
+  nameKey  String            @unique // nome em minúsculas, impede repetidos
+  state    EstadoEquipamento @default(disponivel)
+  criadoEm DateTime          @default(now())
+}
