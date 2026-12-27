@@ -20,3 +20,18 @@ model Equipamento {
   state    EstadoEquipamento @default(disponivel)
   criadoEm DateTime          @default(now())
 }
+
+enum Role {
+  ALUNO
+  TECNICO
+  ADMIN
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  nome         String
+  email        String   @unique // guardado sempre em minúsculas
+  passwordHash String
+  role         Role     @default(ALUNO)
+  criadoEm     DateTime @default(now())
+}
