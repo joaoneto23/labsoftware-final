@@ -25,4 +25,14 @@ function lerPaginacao(req, res) {
     return { page, limit, skip: (page - 1) * limit };
 }
 
-module.exports = { valido, lerPaginacao };
+// corpo do pedido é um objeto JSON
+function corpoValido(body) {
+    return body !== null && typeof body === 'object' && !Array.isArray(body);
+}
+
+// devolve os campos que não são permitidos 
+function camposInesperados(body, permitidos) {
+    return Object.keys(body).filter((campo) => !permitidos.includes(campo));
+}
+
+module.exports = { valido, lerPaginacao, corpoValido, camposInesperados };
