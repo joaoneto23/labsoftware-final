@@ -24,6 +24,18 @@ app.use((err, req, res, next) => {
         return errors(res, 400, 'Pedido inválido', 'JSON malformatado');
     }
     console.error('Erro interno:', err.name, err.code ?? '');
+
+    // erros do Prisma
+    if (err.code === 'P2025') {
+        return errors(res, 404, 'Não encontrado', 'Registo não encontrado');
+    }
+    if (err.code === 'P2002') {
+        return errors(res, 409, 'Conflito', 'Já existe um registo com esse valor');
+    }
+    if (err.code === 'P2003') {
+        return errors(res, 409, 'Conflito', 'O registo está a ser usado por outros');
+    }
+
     return errors(res, 500, 'Erro inesperado', 'Erro interno');
 });
 

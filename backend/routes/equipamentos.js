@@ -1,12 +1,40 @@
 const express = require('express');
 const prisma = require('../db');
 const { errors } = require('../errors');
-const { valido, lerPaginacao } = require('../validacao');
+const { valido, lerPaginacao, corpoValido, camposInesperados } = require('../validacao');
+const { autenticar, exigirPapel } = require('../auth');
 
 const router = express.Router();
 
 // campos que saem na resposta (o nameKey é interno)
 const camposPublicos = { id: true, name: true, state: true, criadoEm: true };
+
+// o admin só escolhe estes dois; 'reservado' e 'emprestado' mudam com os empréstimos
+const ESTADOS_MANUAIS = ['disponivel', 'manutencao'];
+
+// devolve { dados } prontos a guardar, ou { erro } com a mensagem
+function validarEquipamento(body) {
+    if (!corpoValido(body)) {
+        return { erro: 'O corpo do pedido deve ser um objeto JSON' };
+    }
+
+    const extra = camposInesperados(body, ['name', 'state']);
+    if (extra.length > 0) {
+        return { erro: `Campos não permitidos: ${extra.join(', ')}` };
+    }
+
+    const { name, state } = body;
+
+    if (typeof name !== 'string' || name.trim() === '' || name.trim().length > 100) {
+        return { erro: 'name é obrigatório e deve ter até 100 caracteres' };
+    }
+    if (state !== undefined && !ESTADOS_MANUAIS.includes(state)) {
+        return { erro: 'state deve ser disponivel ou manutencao' };
+    }
+
+    const nome = name.trim();
+    return { dados: { name: nome, nameKey: nome.toLowerCase(), state } };
+}
 
 // GET /api/equipamentos?name=&page=&limit=
 router.get('/', async (req, res) => {
@@ -48,6 +76,20 @@ router.get('/:id', async (req, res) => {
     }
 
     res.status(200).json(equipamento);
+});
+
+// POST /api/equipamentos (ADMIN)
+router.post('/', autenticar, exigirPapel('ADMIN'), async (req, res) => {
+    const { dados, erro } = validarEquipamento(req.body);
+    if (erro) {
+        return errors(res, 400, 'Pedido inválido', erro);
+    }
+
+    // nome repetido (P2002) -> 409, no app.js
+    const novo = await prisma.equipamento.create({ data: dados, select: camposPublicos });
+
+    res.location('/api/equipamentos/' + novo.id);
+    res.status(201).json(novo);
 });
 
 module.exports = router;
