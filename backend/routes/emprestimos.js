@@ -44,4 +44,76 @@ router.get('/', async (req, res) => {
     res.status(200).json({ page: pag.page, limit: pag.limit, total, items });
 });
 
+const MAX_EM_CURSO = 3;
+const MAX_DIAS = 30;
+const EM_CURSO = ['pendente', 'aprovado', 'entregue'];
+
+// recebe "2027-01-15" e devolve o fim desse dia, ou null se for inválida
+function lerData(texto) {
+    if (typeof texto !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(texto)) return null;
+
+    const data = new Date(texto + 'T23:59:59.000Z');
+    if (isNaN(data) || data.toISOString().slice(0, 10) !== texto) return null; // ex.: 30 de fevereiro
+
+    return data;
+}
+
+// POST /api/emprestimos (ALUNO)
+router.post('/', exigirPapel('ALUNO'), async (req, res) => {
+    if (!corpoValido(req.body)) {
+        return errors(res, 400, 'Pedido inválido', 'O corpo do pedido deve ser um objeto JSON');
+    }
+
+    // alunoId não é aceite: o aluno é sempre quem fez login
+    const extra = camposInesperados(req.body, ['equipamentoId', 'dataPrevista']);
+    if (extra.length > 0) {
+        return errors(res, 400, 'Pedido inválido', `Campos não permitidos: ${extra.join(', ')}`);
+    }
+
+    const { equipamentoId } = req.body;
+    if (typeof equipamentoId !== 'number' || !valido(String(equipamentoId))) {
+        return errors(res, 400, 'Pedido inválido', 'equipamentoId inválido');
+    }
+
+    const agora = new Date();
+    const limite = new Date(agora.getTime() + MAX_DIAS * 24 * 60 * 60 * 1000);
+    const dataPrevista = lerData(req.body.dataPrevista);
+
+    if (!dataPrevista || dataPrevista < agora || dataPrevista > limite) {
+        return errors(res, 400, 'Pedido inválido', `dataPrevista deve ser AAAA-MM-DD, nos próximos ${MAX_DIAS} dias`);
+    }
+
+    // equipamento existe e está disponível?
+    const equipamento = await prisma.equipamento.findUnique({ where: { id: equipamentoId } });
+    if (!equipamento) {
+        return errors(res, 404, 'Não encontrado', 'Equipamento não encontrado');
+    }
+    if (equipamento.state !== 'disponivel') {
+        return errors(res, 409, 'Conflito', 'O equipamento não está disponível');
+    }
+
+    // aluno tem algum empréstimo em atraso?
+    const atrasados = await prisma.emprestimo.count({
+        where: { alunoId: req.user.id, estado: 'entregue', dataPrevista: { lt: agora } }
+    });
+    if (atrasados > 0) {
+        return errors(res, 409, 'Conflito', 'Tem um empréstimo em atraso. Devolva-o antes de fazer outro pedido');
+    }
+
+    // já chegou ao limite?
+    const emCurso = await prisma.emprestimo.count({
+        where: { alunoId: req.user.id, estado: { in: EM_CURSO } }
+    });
+    if (emCurso >= MAX_EM_CURSO) {
+        return errors(res, 409, 'Conflito', `Só pode ter ${MAX_EM_CURSO} pedidos ou empréstimos em curso`);
+    }
+
+    const novo = await prisma.emprestimo.create({
+        data: { alunoId: req.user.id, equipamentoId, dataPrevista },
+        select: camposEmprestimo
+    });
+
+    res.status(201).json(novo);
+});
+
 module.exports = router;
