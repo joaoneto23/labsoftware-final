@@ -18,6 +18,7 @@ model Equipamento {
   name     String
   nameKey  String            @unique // nome em minúsculas, impede repetidos
   state    EstadoEquipamento @default(disponivel)
+  emprestimos Emprestimo[]
   criadoEm DateTime          @default(now())
 }
 
@@ -33,5 +34,33 @@ model User {
   email        String   @unique // guardado sempre em minúsculas
   passwordHash String
   role         Role     @default(ALUNO)
+  emprestimos Emprestimo[]
   criadoEm     DateTime @default(now())
+}
+
+// pendente -> aprovado -> entregue -> devolvido
+// um pedido pendente também pode ser rejeitado ou cancelado
+enum EstadoEmprestimo {
+  pendente
+  aprovado
+  entregue
+  devolvido
+  rejeitado
+  cancelado
+}
+
+model Emprestimo {
+  id            Int              @id @default(autoincrement())
+  estado        EstadoEmprestimo @default(pendente)
+  criadoEm      DateTime         @default(now())
+  dataPrevista  DateTime // até quando o aluno deve devolver
+  entregueEm    DateTime?
+  devolvidoEm   DateTime?
+  alunoId       Int
+  aluno         User             @relation(fields: [alunoId], references: [id], onDelete: Restrict)
+  equipamentoId Int
+  equipamento   Equipamento      @relation(fields: [equipamentoId], references: [id], onDelete: Restrict)
+
+  @@index([alunoId])
+  @@index([equipamentoId])
 }
