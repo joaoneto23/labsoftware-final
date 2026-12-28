@@ -20,6 +20,8 @@ const camposEmprestimo = {
     aluno: { select: { id: true, nome: true } }
 };
 
+const ESTADOS = ['pendente', 'aprovado', 'entregue', 'devolvido', 'rejeitado', 'cancelado'];
+
 // o aluno só vê os seus; o técnico e o admin veem todos
 function filtroDono(user) {
     return user.role === 'ALUNO' ? { alunoId: user.id } : {};
@@ -31,6 +33,14 @@ router.get('/', async (req, res) => {
     if (!pag) return;
 
     const where = filtroDono(req.user);
+
+    const { estado } = req.query;
+        if (estado !== undefined) {
+            if (!ESTADOS.includes(estado)) {
+                return errors(res, 400, 'Pedido inválido', `estado deve ser: ${ESTADOS.join(', ')}`);
+            }
+        where.estado = estado;
+    }
 
     const total = await prisma.emprestimo.count({ where });
     const items = await prisma.emprestimo.findMany({
