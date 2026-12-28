@@ -116,4 +116,31 @@ router.post('/', exigirPapel('ALUNO'), async (req, res) => {
     res.status(201).json(novo);
 });
 
+// PATCH /api/emprestimos/:id/cancelar (ALUNO, só os seus e pendentes)
+router.patch('/:id/cancelar', exigirPapel('ALUNO'), async (req, res) => {
+    if (!valido(req.params.id)) {
+        return errors(res, 400, 'Pedido inválido', 'id inválido');
+    }
+
+    const id = Number(req.params.id);
+    const doAluno = { id, alunoId: req.user.id };
+
+    const { count } = await prisma.emprestimo.updateMany({
+        where: { ...doAluno, estado: 'pendente' },
+        data: { estado: 'cancelado' }
+    });
+
+    const emprestimo = await prisma.emprestimo.findFirst({ where: doAluno, select: camposEmprestimo });
+
+    // o pedido de outro aluno também dá 404, para não revelar que existe
+    if (!emprestimo) {
+        return errors(res, 404, 'Não encontrado', 'Empréstimo não encontrado');
+    }
+    if (count === 0) {
+        return errors(res, 409, 'Conflito', 'Só pode cancelar pedidos pendentes');
+    }
+
+    res.status(200).json(emprestimo);
+});
+
 module.exports = router;
