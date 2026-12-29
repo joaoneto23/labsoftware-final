@@ -1,6 +1,10 @@
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { textoPapel } from '../utils/papeis';
 
 export default function Navbar() {
+    const { user, logout } = useAuth();
+
     return (
         <header className="navbar">
             <span className="marca">Requisições</span>
@@ -8,6 +12,22 @@ export default function Navbar() {
             <nav aria-label="Principal">
                 <NavLink to="/equipamentos">Equipamentos</NavLink>
             </nav>
+
+            <div className="sessao">
+                {user ? (
+                    <>
+                        <span>
+                            {user.nome} ({textoPapel(user.role)})
+                        </span>
+                        <button type="button" onClick={logout}>Terminar sessão</button>
+                    </>
+                ) : (
+                    <>
+                        <NavLink to="/login">Iniciar sessão</NavLink>
+                        <NavLink to="/registo">Criar conta</NavLink>
+                    </>
+                )}
+            </div>
         </header>
     );
 }
