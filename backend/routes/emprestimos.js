@@ -110,18 +110,25 @@ router.post('/', exigirPapel('ALUNO'), async (req, res) => {
         return errors(res, 409, 'Conflito', 'Tem um empréstimo em atraso. Devolva-o antes de fazer outro pedido');
     }
 
-    // já chegou ao limite?
-    const emCurso = await prisma.emprestimo.count({
-        where: { alunoId: req.user.id, estado: { in: EM_CURSO } }
+    const novo = await prisma.$transaction(async (tx) => {
+        // bloqueia a linha do aluno: os pedidos dele passam um de cada vez
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${req.user.id} FOR UPDATE`;
+
+        // já chegou ao limite?
+        const emCurso = await tx.emprestimo.count({
+            where: { alunoId: req.user.id, estado: { in: EM_CURSO } }
+        });
+        if (emCurso >= MAX_EM_CURSO) return null;
+
+        return tx.emprestimo.create({
+            data: { alunoId: req.user.id, equipamentoId, dataPrevista },
+            select: camposEmprestimo
+        });
     });
-    if (emCurso >= MAX_EM_CURSO) {
+
+    if (!novo) {
         return errors(res, 409, 'Conflito', `Só pode ter ${MAX_EM_CURSO} pedidos ou empréstimos em curso`);
     }
-
-    const novo = await prisma.emprestimo.create({
-        data: { alunoId: req.user.id, equipamentoId, dataPrevista },
-        select: camposEmprestimo
-    });
 
     res.status(201).json(novo);
 });
