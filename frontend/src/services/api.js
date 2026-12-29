@@ -111,6 +111,11 @@ export const emprestimosApi = {
     mudar: (id, acao) => request(`/api/emprestimos/${id}/${acao}`, { method: 'PATCH' })
 };
 
+export const notificacoesApi = {
+    listar: (params) => request('/api/notificacoes' + paraQuery(params)),
+    marcarLida: (id) => request(`/api/notificacoes/${id}/lida`, { method: 'PATCH' })
+};
+
 export const authApi = {
     login: (credenciais) => request('/api/auth/login', { method: 'POST', body: credenciais }),
     registar: (credenciais) => request('/api/auth/register', { method: 'POST', body: credenciais }),

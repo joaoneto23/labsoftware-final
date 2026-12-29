@@ -9,6 +9,7 @@ import EquipamentoDetail from './pages/EquipamentoDetail';
 import EquipamentoForm from './pages/EquipamentoForm';
 import MeusEmprestimos from './pages/MeusEmprestimos';
 import Painel from './pages/Painel';
+import Notificacoes from './pages/Notificacoes';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
                     {/* só ALUNO */}
                     <Route element={<RotaProtegida papel="ALUNO" />}>
                         <Route path="/emprestimos" element={<MeusEmprestimos />} />
+                        <Route path="/notificacoes" element={<Notificacoes />} />
                     </Route>
 
                     {/* só TECNICO */}

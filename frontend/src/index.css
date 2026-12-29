@@ -112,3 +112,6 @@ a.botao.primario { background: var(--primaria); border-color: var(--primaria); c
 /* painel do técnico */
 .separadores { display: flex; flex-wrap: wrap; gap: .5rem; }
 .separadores [aria-pressed="true"] { border-color: var(--primaria); color: var(--primaria); font-weight: 600; }
+
+/* notificações */
+.por-ler { border-left: 4px solid var(--primaria) !important; font-weight: 600; }

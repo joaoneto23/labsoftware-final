@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import LinkNotificacoes from './LinkNotificacoes';
 import { textoPapel } from '../utils/papeis';
 
 export default function Navbar() {
@@ -12,6 +13,7 @@ export default function Navbar() {
             <nav aria-label="Principal">
                 <NavLink to="/equipamentos">Equipamentos</NavLink>
                 {user?.role === 'ALUNO' && <NavLink to="/emprestimos">Os meus pedidos</NavLink>}
+                {user?.role === 'ALUNO' && <LinkNotificacoes />}
                 {user?.role === 'TECNICO' && <NavLink to="/painel">Painel</NavLink>}
             </nav>
 
