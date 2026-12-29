@@ -12,6 +12,7 @@ export default function Navbar() {
             <nav aria-label="Principal">
                 <NavLink to="/equipamentos">Equipamentos</NavLink>
                 {user?.role === 'ALUNO' && <NavLink to="/emprestimos">Os meus pedidos</NavLink>}
+                {user?.role === 'TECNICO' && <NavLink to="/painel">Painel</NavLink>}
             </nav>
 
             <div className="sessao">

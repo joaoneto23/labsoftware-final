@@ -108,3 +108,7 @@ a.botao.primario { background: var(--primaria); border-color: var(--primaria); c
 .estado-devolvido { background: #dcfce7; color: #166534; }
 .estado-rejeitado, .estado-atraso { background: #fee2e2; color: #991b1b; }
 .estado-cancelado { background: #e5e7eb; color: #374151; }
+
+/* painel do técnico */
+.separadores { display: flex; flex-wrap: wrap; gap: .5rem; }
+.separadores [aria-pressed="true"] { border-color: var(--primaria); color: var(--primaria); font-weight: 600; }
