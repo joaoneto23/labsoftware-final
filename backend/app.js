@@ -1,7 +1,22 @@
 const express = require('express');
+const cors = require('cors');
+const { rateLimit } = require('express-rate-limit');
+const config = require('./config');
 const { errors } = require('./errors');
 
 const app = express();
+
+// só o nosso frontend pode chamar a API a partir do browser
+app.use(cors({ origin: config.corsOrigin }));
+
+// no máximo 300 pedidos por IP em cada 15 minutos
+app.use('/api', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (req, res) => errors(res, 429, 'Demasiados pedidos', 'Tente novamente mais tarde')
+}));
 
 app.use(express.json({ limit: '10kb' }));
 app.use('/api/auth', require('./auth').router);
@@ -24,6 +39,10 @@ app.use((err, req, res, next) => {
         return errors(res, 400, 'Pedido inválido', 'JSON malformatado');
     }
     console.error('Erro interno:', err.name, err.code ?? '');
+
+    if (err.type === 'entity.too.large') {
+        return errors(res, 413, 'Pedido demasiado grande', 'O corpo do pedido excede o limite');
+    }
 
     // erros do Prisma
     if (err.code === 'P2025') {
