@@ -6,12 +6,13 @@ import { useAuth } from '../hooks/useAuth';
 import Loading from '../components/Loading';
 import Alert from '../components/Alert';
 import ConfirmModal from '../components/ConfirmModal';
+import PedirEmprestimo from '../components/PedirEmprestimo';
 import EstadoBadge from '../components/EstadoBadge';
 
 export default function EquipamentoDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { isAdmin } = useAuth();
+    const { user, isAdmin } = useAuth();
     const sucesso = useLocation().state?.sucesso;
 
     const { data: equipamento, loading, error, recarregar } = useFetch(
@@ -67,6 +68,11 @@ export default function EquipamentoDetail() {
                         <dt>Criado em</dt>
                         <dd>{new Date(equipamento.criadoEm).toLocaleString('pt-PT')}</dd>
                     </dl>
+
+                    {user?.role === 'ALUNO' && equipamento.state === 'disponivel' && (
+                        <PedirEmprestimo equipamentoId={equipamento.id} />
+                    )}
+                    {!user && <p><Link to="/login">Inicie sessão</Link> para pedir este equipamento.</p>}
 
                     {/* ações administrativas: escondidas a quem não é ADMIN (a API recusa na mesma) */}
                     {isAdmin && (

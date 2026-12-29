@@ -96,3 +96,15 @@ a.botao.primario { background: var(--primaria); border-color: var(--primaria); c
 .cartao { max-width: 420px; margin: 1rem auto; background: #fff; border: 1px solid var(--borda); border-radius: 8px; padding: 1.25rem; }
 .cartao h1 { margin-top: 0; }
 .field input[type="email"], .field input[type="password"] { width: 100%; }
+
+
+/* empréstimos */
+.pedir { margin-top: 1rem; background: #fff; border: 1px solid var(--borda); border-radius: 6px; padding: 1rem; }
+.pedir h2 { margin-top: 0; font-size: 1.1rem; }
+.emprestimo { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; }
+.emprestimo p { margin: .35rem 0 0; color: #57606a; }
+.estado-pendente, .estado-aprovado { background: #fef3c7; color: #92400e; }
+.estado-entregue { background: #dbeafe; color: #1e40af; }
+.estado-devolvido { background: #dcfce7; color: #166534; }
+.estado-rejeitado, .estado-atraso { background: #fee2e2; color: #991b1b; }
+.estado-cancelado { background: #e5e7eb; color: #374151; }

@@ -104,6 +104,13 @@ function crud(recurso) {
 
 export const equipamentosApi = crud('equipamentos'); // listar devolve { page, limit, total, items }
 
+export const emprestimosApi = {
+    listar: (params) => request('/api/emprestimos' + paraQuery(params)),
+    pedir: (dados) => request('/api/emprestimos', { method: 'POST', body: dados }),
+    // acao: cancelar, aprovar, rejeitar, entregar ou devolver
+    mudar: (id, acao) => request(`/api/emprestimos/${id}/${acao}`, { method: 'PATCH' })
+};
+
 export const authApi = {
     login: (credenciais) => request('/api/auth/login', { method: 'POST', body: credenciais }),
     registar: (credenciais) => request('/api/auth/register', { method: 'POST', body: credenciais }),
