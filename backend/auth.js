@@ -9,7 +9,6 @@ const { corpoValido, camposInesperados } = require('./validacao');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CUSTO_BCRYPT = 12;
-const PAPEIS = ['ALUNO', 'TECNICO', 'ADMIN']
 
 // hash de uma password que não existe: quando o email não está registado,
 // o login faz na mesma uma comparação bcrypt e demora o mesmo tempo
@@ -28,28 +27,33 @@ const limiteAuth = rateLimit({
 // MIDDLEWARE ///////////////////////////////////////
 
 // exige um JWT válido no cabeçalho Authorization: Bearer <token>
-function autenticar(req, res, next) {
+async function autenticar(req, res, next) {
     const [tipo, token] = (req.get('Authorization') || '').split(' ');
 
     if (tipo !== 'Bearer' || !token) {
         return errors(res, 401, 'Não autenticado', 'Credencial em falta');
     }
 
+    let payload;
     try {
         // valida assinatura, algoritmo permitido e expiração (exp)
-        const payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
-        const id = Number(payload.sub);
-
-        if (!Number.isInteger(id) || !PAPEIS.includes(payload.role)) {
-            return errors(res, 401, 'Não autenticado', 'Credencial inválida ou expirada');
-        }
-
-        // identidade autoritativa: vem do token assinado, nunca do corpo ou do URL
-        req.user = { id, role: payload.role };
-        next();
+        payload = jwt.verify(token, config.jwtSecret, { algorithms: ['HS256'] });
     } catch {
         return errors(res, 401, 'Não autenticado', 'Credencial inválida ou expirada');
     }
+
+    // o token diz quem é; o papel lê-se da base de dados, para uma mudança valer logo
+    const user = await prisma.user.findUnique({
+        where: { id: Number(payload.sub) },
+        select: { id: true, role: true }
+    });
+
+    if (!user) {
+        return errors(res, 401, 'Não autenticado', 'Credencial inválida ou expirada');
+    }
+
+    req.user = user;
+    next();
 }
 
 // exige um dos papéis indicados (usar depois de autenticar)
@@ -158,8 +162,8 @@ router.post('/login', limiteAuth, async (req, res) => {
         return errors(res, 401, 'Não autenticado', 'Credenciais inválidas');
     }
 
-    // claims mínimos: sub (id) e role; nada de dados sensíveis
-    const token = jwt.sign({ role: user.role }, config.jwtSecret, {
+    // só leva o id (sub); nada de dados sensíveis
+    const token = jwt.sign({}, config.jwtSecret, {
         subject: String(user.id),
         expiresIn: config.jwtExpiresIn,
         algorithm: 'HS256'
