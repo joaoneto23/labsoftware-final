@@ -3,6 +3,7 @@ const prisma = require('../db');
 const { errors } = require('../errors');
 const { valido, lerPaginacao, corpoValido, camposInesperados } = require('../validacao');
 const { autenticar, exigirPapel } = require('../auth');
+const { avisarAluno } = require('../fila');
 
 const router = express.Router();
 

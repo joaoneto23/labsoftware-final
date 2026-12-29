@@ -172,6 +172,7 @@ async function mudarEstado(req, res, { de, para, data, equipamentoDe, equipament
                     throw new Conflito(`O equipamento já não está ${equipamentoDe}`);
                 }
             }
+            await avisarAluno(tx, id, para);
 
             return atual;
         });
