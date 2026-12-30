@@ -863,6 +863,178 @@
             "$ref": "#/components/responses/E429"
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Utilizadores"
+        ],
+        "summary": "Criar",
+        "description": "**Acesso:** ADMIN. O admin escolhe o papel.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserNovo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Utilizador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCompleto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        }
+      }
+    },
+    "/api/users/{id}": {
+      "get": {
+        "tags": [
+          "Utilizadores"
+        ],
+        "summary": "Consultar",
+        "description": "**Acesso:** ADMIN.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Utilizador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCompleto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Utilizadores"
+        ],
+        "summary": "Editar nome e email",
+        "description": "**Acesso:** ADMIN.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserDados"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Utilizador",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserCompleto"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Utilizadores"
+        ],
+        "summary": "Eliminar",
+        "description": "**Acesso:** ADMIN. Dá 409 se for o próprio ou se tiver empréstimos.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Eliminado"
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          }
+        }
       }
     },
     "/api/users/{id}/papel": {
@@ -1382,6 +1554,66 @@
             "type": "string",
             "format": "date-time"
           }
+        }
+      },
+      "UserNovo": {
+        "type": "object",
+        "required": [
+          "nome",
+          "email",
+          "password",
+          "role"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 72,
+            "description": "Com letras e números"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ALUNO",
+              "TECNICO",
+              "ADMIN"
+            ]
+          }
+        },
+        "example": {
+          "nome": "Rita",
+          "email": "rita@exemplo.pt",
+          "password": "Rita2026pass",
+          "role": "TECNICO"
+        }
+      },
+      "UserDados": {
+        "type": "object",
+        "required": [
+          "nome",
+          "email"
+        ],
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "example": {
+          "nome": "Rita Silva",
+          "email": "rita@exemplo.pt"
         }
       }
     }

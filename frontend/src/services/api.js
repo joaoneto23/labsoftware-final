@@ -144,7 +144,7 @@ export const notificacoesApi = {
 };
 
 export const usersApi = {
-    listar: (params) => request('/api/users' + paraQuery(params)),
+    ...crud('users'),
     mudarPapel: (id, role) => request(`/api/users/${id}/papel`, { method: 'PATCH', body: { role } })
 };
 

@@ -11,6 +11,7 @@ import MeusEmprestimos from './pages/MeusEmprestimos';
 import Painel from './pages/Painel';
 import Notificacoes from './pages/Notificacoes';
 import Utilizadores from './pages/Utilizadores';
+import UtilizadorForm from './pages/UtilizadorForm';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -42,6 +43,8 @@ export default function App() {
                     <Route element={<RotaProtegida papel="ADMIN" />}>
                         <Route path="/equipamentos/novo" element={<EquipamentoForm />} />
                         <Route path="/utilizadores" element={<Utilizadores />} />
+                        <Route path="/utilizadores/novo" element={<UtilizadorForm />} />
+                        <Route path="/utilizadores/:id/editar" element={<UtilizadorForm />} />
                         <Route path="/equipamentos/:id/editar" element={<EquipamentoForm />} />
                     </Route>
 

@@ -190,4 +190,4 @@ router.get('/me', autenticar, async (req, res) => {
     return res.status(200).json(user);
 });
 
-module.exports = { router, autenticar, exigirPapel };
+module.exports = { router, autenticar, exigirPapel, validarPassword, EMAIL_REGEX, CUSTO_BCRYPT };

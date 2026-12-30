@@ -181,4 +181,38 @@ describe('Utilizadores', () => {
         const admin = await prisma.user.findUnique({ where: { email: 'admin@teste.pt' } });
         assert.equal((await pedir('PATCH', `/api/users/${admin.id}/papel`, 'admin', { role: 'ALUNO' })).status, 409);
     });
+
+    test('só o admin elimina, e nunca quem tem empréstimos nem a si próprio', async () => {
+        const conta = await prisma.user.create({ data: { nome: 'Zé', email: 'ze@teste.pt', passwordHash: 'x' } });
+        const ana = await prisma.user.findUnique({ where: { email: 'ana@teste.pt' } });
+        const admin = await prisma.user.findUnique({ where: { email: 'admin@teste.pt' } });
+        await pedirEmprestimo('ana', (await criarEquipamento()).id);
+
+        assert.equal((await pedir('DELETE', `/api/users/${conta.id}`, 'tecnico')).status, 403);
+        assert.equal((await pedir('DELETE', `/api/users/${ana.id}`, 'admin')).status, 409);
+        assert.equal((await pedir('DELETE', `/api/users/${admin.id}`, 'admin')).status, 409);
+        assert.equal((await pedir('DELETE', `/api/users/${conta.id}`, 'admin')).status, 204);
+        assert.equal((await pedir('DELETE', `/api/users/${conta.id}`, 'admin')).status, 404);
+    });
+
+    test('o admin cria e edita contas, sem ver passwords', async () => {
+        const novo = { nome: 'Rui', email: 'Rui@teste.pt', password: PASSWORD, role: 'TECNICO' };
+
+        assert.equal((await pedir('POST', '/api/users', 'tecnico', novo)).status, 403);
+        const r = await pedir('POST', '/api/users', 'admin', novo);
+        assert.equal(r.status, 201);
+        assert.equal(r.body.role, 'TECNICO');
+        assert.equal(r.body.passwordHash, undefined);
+        assert.equal((await pedir('POST', '/api/auth/login', null, { email: 'rui@teste.pt', password: PASSWORD })).status, 200);
+
+        assert.equal((await pedir('POST', '/api/users', 'admin', novo)).status, 409);
+        assert.equal((await pedir('POST', '/api/users', 'admin', { ...novo, email: 'a@teste.pt', password: 'curta' })).status, 400);
+
+        const caminho = `/api/users/${r.body.id}`;
+        assert.equal((await pedir('PUT', caminho, 'admin', { nome: 'Rui Silva', email: 'rui.silva@teste.pt' })).body.nome, 'Rui Silva');
+        assert.equal((await pedir('PUT', caminho, 'admin', { nome: 'Rui', email: 'ana@teste.pt' })).status, 409);
+        assert.equal((await pedir('PUT', caminho, 'admin', { nome: '', email: 'rui@teste.pt' })).status, 400);
+        assert.equal((await pedir('PUT', caminho, 'ana', { nome: 'X', email: 'x@teste.pt' })).status, 403);
+        assert.equal((await pedir('GET', caminho, 'admin')).body.email, 'rui.silva@teste.pt');
+    });
 });

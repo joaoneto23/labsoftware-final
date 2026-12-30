@@ -1,0 +1,50 @@
+
+> backend@1.0.0 test
+> node --test --test-concurrency=1 tests/*.test.js
+
+▶ Autenticação
+  [32m✔ o registo cria um aluno e não devolve a password [90m(262.137526ms)[39m[39m
+  [32m✔ ninguém escolhe o próprio papel no registo [90m(4.73327ms)[39m[39m
+  [32m✔ email repetido dá 409 e password fraca dá 400 [90m(252.004669ms)[39m[39m
+  [32m✔ email inexistente e password errada dão a mesma resposta [90m(288.749594ms)[39m[39m
+[32m✔ Autenticação [90m(1040.119017ms)[39m[39m
+▶ Equipamentos
+  [32m✔ a leitura é pública e a escrita é só do admin [90m(48.253749ms)[39m[39m
+  [32m✔ dados inválidos dão 400 e um id que não existe dá 404 [90m(24.373124ms)[39m[39m
+[32m✔ Equipamentos [90m(73.147154ms)[39m[39m
+▶ Pedir e cancelar
+  [32m✔ o pedido fica em nome de quem fez login [90m(53.181536ms)[39m[39m
+  [32m✔ sem login dá 401 e o técnico não pede [90m(9.525341ms)[39m[39m
+  [32m✔ datas inválidas dão 400 [90m(22.184695ms)[39m[39m
+  [32m✔ equipamento em manutenção dá 409 [90m(8.696677ms)[39m[39m
+  [32m✔ no máximo 3 em curso, mesmo com pedidos ao mesmo tempo [90m(66.612044ms)[39m[39m
+  [32m✔ quem tem um atraso não faz pedidos novos [90m(19.009094ms)[39m[39m
+  [32m✔ cada aluno só vê e cancela os seus [90m(74.65562ms)[39m[39m
+[32m✔ Pedir e cancelar [90m(254.894711ms)[39m[39m
+▶ Técnico
+  [32m✔ percurso completo: aprovar, entregar e devolver [90m(98.151148ms)[39m[39m
+  [32m✔ um aluno não aprova o próprio pedido [90m(30.361192ms)[39m[39m
+  [32m✔ não se saltam passos [90m(39.085401ms)[39m[39m
+  [32m✔ duas aprovações ao mesmo tempo: só uma passa e a outra é desfeita [90m(49.184685ms)[39m[39m
+[32m✔ Técnico [90m(217.363231ms)[39m[39m
+▶ Painel em GraphQL
+  [32m✔ o técnico recebe tudo num só pedido [90m(43.716238ms)[39m[39m
+  [32m✔ um aluno não entra, nem quem não fez login [90m(7.200715ms)[39m[39m
+[32m✔ Painel em GraphQL [90m(51.259679ms)[39m[39m
+▶ Utilizadores
+  [32m✔ só o admin muda papéis, e a mudança vale logo [90m(26.605766ms)[39m[39m
+  [32m✔ o admin não muda o seu próprio papel [90m(6.189057ms)[39m[39m
+  [32m✔ só o admin elimina, e nunca quem tem empréstimos nem a si próprio [90m(48.685764ms)[39m[39m
+  [32m✔ o admin cria e edita contas, sem ver passwords [90m(811.410951ms)[39m[39m
+[32m✔ Utilizadores [90m(893.375281ms)[39m[39m
+[32m✔ a notificação espera na fila até o worker ligar [90m(878.536525ms)[39m[39m
+[32m✔ cliente: consulta, aprova, entrega e recebe [90m(507.062026ms)[39m[39m
+[32m✔ cliente: explica os erros [90m(402.929474ms)[39m[39m
+[34mℹ tests 26[39m
+[34mℹ suites 6[39m
+[34mℹ pass 26[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 8575.117768[39m
