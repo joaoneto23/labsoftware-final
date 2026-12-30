@@ -17,7 +17,6 @@ export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
     const estado = useLocation().state;
-    const destino = estado?.de || '/';
 
     const [valores, setValores] = useState({ email: '', password: '' });
     const [erros, setErros] = useState({});
@@ -41,7 +40,7 @@ export default function Login() {
 
         try {
             await login(valores.email.trim(), valores.password);
-            navigate(destino, { replace: true });
+            navigate('/', { replace: true });
         } catch (err) {
             // 401: "Credenciais inválidas" (a API não diz se o email existe)
             setErroServidor(err.message);

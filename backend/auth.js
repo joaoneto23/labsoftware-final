@@ -173,7 +173,7 @@ router.post('/login', limiteAuth, async (req, res) => {
         token,
         tokenType: 'Bearer',
         expiresIn: config.jwtExpiresIn,
-        user: { id: user.id, nome: user.nome} 
+        user: { id: user.id, nome: user.nome, email: user.email, role: user.role }
     });
 });
 

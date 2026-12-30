@@ -23,6 +23,7 @@ app.use('/api/auth', require('./auth').router);
 app.use('/api/equipamentos', require('./routes/equipamentos'));
 app.use('/api/emprestimos', require('./routes/emprestimos'));
 app.use('/api/notificacoes', require('./routes/notificacoes'));
+app.use('/api/users', require('./routes/users'));
 
 // rota para confirmar que a API está a funcionar
 app.get('/api/estado', (req, res) => {

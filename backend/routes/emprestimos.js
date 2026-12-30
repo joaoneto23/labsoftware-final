@@ -161,4 +161,87 @@ router.patch('/:id/cancelar', exigirPapel('ALUNO'), async (req, res) => {
     res.status(200).json(emprestimo);
 });
 
+
+// erro que desfaz a transação e chega ao cliente como 409
+class Conflito extends Error {}
+
+// Muda o estado do empréstimo e, se for preciso, o do equipamento.
+// Vai tudo na mesma transação: ou mudam os dois, ou não muda nenhum.
+async function mudarEstado(req, res, { de, para, data, equipamentoDe, equipamentoPara }) {
+    if (!valido(req.params.id)) {
+        return errors(res, 400, 'Pedido inválido', 'id inválido');
+    }
+
+    const id = Number(req.params.id);
+
+    try {
+        const emprestimo = await prisma.$transaction(async (tx) => {
+            // só muda se ainda estiver no estado esperado
+            const mudou = await tx.emprestimo.updateMany({
+                where: { id, estado: de },
+                data: { estado: para, ...data }
+            });
+
+            const atual = await tx.emprestimo.findUnique({ where: { id }, select: camposEmprestimo });
+
+            if (!atual) return null;
+            if (mudou.count === 0) {
+                throw new Conflito(`O empréstimo está ${atual.estado} e tinha de estar ${de}`);
+            }
+
+            if (equipamentoPara) {
+                const equip = await tx.equipamento.updateMany({
+                    where: { id: atual.equipamento.id, state: equipamentoDe },
+                    data: { state: equipamentoPara }
+                });
+                if (equip.count === 0) {
+                    throw new Conflito(`O equipamento já não está ${equipamentoDe}`);
+                }
+            }
+            await avisarAluno(tx, id, para);
+
+            return atual;
+        });
+
+        if (!emprestimo) {
+            return errors(res, 404, 'Não encontrado', 'Empréstimo não encontrado');
+        }
+        return res.status(200).json(emprestimo);
+    } catch (err) {
+        if (err instanceof Conflito) {
+            return errors(res, 409, 'Conflito', err.message);
+        }
+        throw err;
+    }
+}
+
+// PATCH /api/emprestimos/:id/aprovar (TECNICO)
+router.patch('/:id/aprovar', exigirPapel('TECNICO'), (req, res) =>
+    mudarEstado(req, res, {
+        de: 'pendente', para: 'aprovado',
+        equipamentoDe: 'disponivel', equipamentoPara: 'reservado'
+    })
+);
+
+// PATCH /api/emprestimos/:id/rejeitar (TECNICO)
+router.patch('/:id/rejeitar', exigirPapel('TECNICO'), (req, res) =>
+    mudarEstado(req, res, { de: 'pendente', para: 'rejeitado' })
+);
+
+// PATCH /api/emprestimos/:id/entregar (TECNICO)
+router.patch('/:id/entregar', exigirPapel('TECNICO'), (req, res) =>
+    mudarEstado(req, res, {
+        de: 'aprovado', para: 'entregue', data: { entregueEm: new Date() },
+        equipamentoDe: 'reservado', equipamentoPara: 'emprestado'
+    })
+);
+
+// PATCH /api/emprestimos/:id/devolver (TECNICO)
+router.patch('/:id/devolver', exigirPapel('TECNICO'), (req, res) =>
+    mudarEstado(req, res, {
+        de: 'entregue', para: 'devolvido', data: { devolvidoEm: new Date() },
+        equipamentoDe: 'emprestado', equipamentoPara: 'disponivel'
+    })
+);
+
 module.exports = router;
