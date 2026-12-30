@@ -1,7 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const { rateLimit } = require('express-rate-limit');
+const swaggerUi = require('swagger-ui-express');
 const config = require('./config');
+const openapi = require('./openapi.json');
 const { errors } = require('./errors');
 const { router: rotasAuth, autenticar, exigirPapel } = require('./auth');
 
@@ -34,6 +36,10 @@ app.use('/api/notificacoes', require('./routes/notificacoes'));
 
 // GraphQL: painel do técnico
 app.all('/api/graphql', autenticar, exigirPapel('TECNICO', 'ADMIN'), require('./graphql'));
+
+// documentação da API (Swagger)
+app.get('/api/openapi.json', (req, res) => res.json(openapi));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 
 // rota inexistente
 app.use((req, res) => {
