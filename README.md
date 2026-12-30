@@ -8,7 +8,7 @@ LEI · Laboratório de Desenvolvimento de Software · Projeto Aplicado 2026/27
 |---|---|
 | João Neto | 230001032 |
 | Duarte Ribeiro | 240000715| 
-| Artur Guerreiro | (número) |
+| Artur Guerreiro | 230001100 |
 
 ## Problema
 
