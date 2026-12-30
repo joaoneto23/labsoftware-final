@@ -15,6 +15,7 @@ export default function Navbar() {
                 {user?.role === 'ALUNO' && <NavLink to="/emprestimos">Os meus pedidos</NavLink>}
                 {user?.role === 'ALUNO' && <LinkNotificacoes />}
                 {user?.role === 'TECNICO' && <NavLink to="/painel">Painel</NavLink>}
+                {user?.role === 'ADMIN' && <NavLink to="/utilizadores">Utilizadores</NavLink>}
             </nav>
 
             <div className="sessao">

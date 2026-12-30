@@ -116,6 +116,11 @@ export const notificacoesApi = {
     marcarLida: (id) => request(`/api/notificacoes/${id}/lida`, { method: 'PATCH' })
 };
 
+export const usersApi = {
+    listar: (params) => request('/api/users' + paraQuery(params)),
+    mudarPapel: (id, role) => request(`/api/users/${id}/papel`, { method: 'PATCH', body: { role } })
+};
+
 export const authApi = {
     login: (credenciais) => request('/api/auth/login', { method: 'POST', body: credenciais }),
     registar: (credenciais) => request('/api/auth/register', { method: 'POST', body: credenciais }),

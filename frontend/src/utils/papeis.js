@@ -1,4 +1,4 @@
-const PAPEIS = {
+export const PAPEIS = {
     ALUNO: 'Aluno',
     TECNICO: 'Técnico',
     ADMIN: 'Administrador'

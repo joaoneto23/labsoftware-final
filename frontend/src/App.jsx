@@ -10,6 +10,7 @@ import EquipamentoForm from './pages/EquipamentoForm';
 import MeusEmprestimos from './pages/MeusEmprestimos';
 import Painel from './pages/Painel';
 import Notificacoes from './pages/Notificacoes';
+import Utilizadores from './pages/Utilizadores';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
                     {/* só ADMIN */}
                     <Route element={<RotaProtegida papel="ADMIN" />}>
                         <Route path="/equipamentos/novo" element={<EquipamentoForm />} />
+                        <Route path="/utilizadores" element={<Utilizadores />} />
                         <Route path="/equipamentos/:id/editar" element={<EquipamentoForm />} />
                     </Route>
 

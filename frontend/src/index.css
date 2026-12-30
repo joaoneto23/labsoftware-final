@@ -115,3 +115,6 @@ a.botao.primario { background: var(--primaria); border-color: var(--primaria); c
 
 /* notificações */
 .por-ler { border-left: 4px solid var(--primaria) !important; font-weight: 600; }
+
+.lista select { font: inherit; padding: .4rem; border: 1px solid var(--borda); border-radius: 6px; background: #fff; }
+.lista strong + .estado { margin-left: .5rem; }
