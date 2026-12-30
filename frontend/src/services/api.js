@@ -111,6 +111,33 @@ export const emprestimosApi = {
     mudar: (id, acao) => request(`/api/emprestimos/${id}/${acao}`, { method: 'PATCH' })
 };
 
+// GRAPHQL ///////////////////////////////////////
+// o painel do técnico pede tudo de uma vez; em REST seriam vários pedidos
+
+const PAINEL = `
+    query Painel($estado: EstadoEmprestimo!, $page: Int) {
+        painel(estado: $estado, page: $page) {
+            contagens { pendente aprovado entregue emAtraso }
+            page limit total
+            items {
+                id estado dataPrevista
+                aluno { nome emCurso }
+                equipamento { name state }
+            }
+        }
+    }
+`;
+
+export async function lerPainel(estado, page) {
+    const resposta = await request('/api/graphql', {
+        method: 'POST',
+        body: { query: PAINEL, variables: { estado, page } }
+    });
+    // em GraphQL os erros podem vir numa resposta 200
+    if (resposta.errors) throw new ApiError(resposta.errors[0].message);
+    return resposta.data.painel;
+}
+
 export const notificacoesApi = {
     listar: (params) => request('/api/notificacoes' + paraQuery(params)),
     marcarLida: (id) => request(`/api/notificacoes/${id}/lida`, { method: 'PATCH' })

@@ -15,7 +15,7 @@ export default function EmprestimoCartao({ emprestimo, mostrarAluno = false, chi
                 <EstadoBadge estado={estado} />
                 {emAtraso && <span className="estado estado-atraso">Em atraso</span>}
                 <p>
-                    {mostrarAluno && `${aluno.nome} · `}
+                    {mostrarAluno && `${aluno.nome} (${aluno.emCurso} em curso) · `}
                     Devolver até {dia(dataPrevista)}
                 </p>
             </div>

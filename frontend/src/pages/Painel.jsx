@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { emprestimosApi } from '../services/api';
+import { emprestimosApi, lerPainel } from '../services/api';
 import { useFetch } from '../hooks/useFetch';
 import Loading from '../components/Loading';
 import Alert from '../components/Alert';
@@ -33,7 +33,7 @@ export default function Painel() {
     const [aEnviar, setAEnviar] = useState(false);
 
     const { data, loading, error, recarregar } = useFetch(
-        () => emprestimosApi.listar({ estado: separador.estado, page: pagina }),
+        () => lerPainel(separador.estado, pagina),
         [separador.estado, pagina]
     );
 
@@ -71,10 +71,14 @@ export default function Painel() {
                         aria-pressed={s.estado === separador.estado}
                         onClick={() => mudarSeparador(s)}
                     >
-                        {s.titulo}
+                        {s.titulo}{data && ` (${data.contagens[s.estado]})`}
                     </button>
                 ))}
             </div>
+
+            {data?.contagens.emAtraso > 0 && (
+                <p>Empréstimos em atraso: <strong>{data.contagens.emAtraso}</strong></p>
+            )}
 
             {mensagem && <Alert tipo={mensagem.tipo}>{mensagem.texto}</Alert>}
             {loading && <Loading />}
@@ -87,6 +91,10 @@ export default function Painel() {
                     <ul className="lista">
                         {data.items.map((e) => (
                             <EmprestimoCartao key={e.id} emprestimo={e} mostrarAluno>
+                                {/* outro aluno já ficou com o equipamento */}
+                                {e.estado === 'pendente' && e.equipamento.state !== 'disponivel' && (
+                                    <span>Indisponível</span>
+                                )}
                                 {separador.acoes.map((a) => (
                                     <button
                                         key={a.acao} type="button" className={a.classe}

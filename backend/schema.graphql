@@ -1,0 +1,58 @@
+enum EstadoEquipamento {
+  disponivel
+  reservado
+  emprestado
+  manutencao
+}
+
+enum EstadoEmprestimo {
+  pendente
+  aprovado
+  entregue
+  devolvido
+  rejeitado
+  cancelado
+}
+
+type Aluno {
+  id: Int!
+  nome: String!
+  email: String!
+  emCurso: Int! # pedidos e empréstimos por terminar
+}
+
+type Equipamento {
+  id: Int!
+  name: String!
+  state: EstadoEquipamento!
+}
+
+type Emprestimo {
+  id: Int!
+  estado: EstadoEmprestimo!
+  criadoEm: String!
+  dataPrevista: String!
+  emAtraso: Boolean!
+  aluno: Aluno!
+  equipamento: Equipamento!
+}
+
+type Contagens {
+  pendente: Int!
+  aprovado: Int!
+  entregue: Int!
+  emAtraso: Int!
+}
+
+type Painel {
+  contagens: Contagens!
+  page: Int!
+  limit: Int!
+  total: Int!
+  items: [Emprestimo!]!
+}
+
+type Query {
+  "Tudo o que o técnico precisa de ver, num só pedido"
+  painel(estado: EstadoEmprestimo!, page: Int = 1): Painel!
+}
